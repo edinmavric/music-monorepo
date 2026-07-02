@@ -63,6 +63,8 @@ curl http://localhost:8080/health
 docker compose exec mongo mongosh resono /dev/stdin < backend/scripts/seed-ads.js   # optional ads
 ```
 
+> Troubleshooting: if you see `client version 1.42 is too old`, your Compose plugin predates the daemon — prefix commands with `DOCKER_API_VERSION=1.44` or update docker-compose-plugin.
+
 Put HTTPS in front with Caddy (automatic Let's Encrypt):
 
 ```
