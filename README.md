@@ -2,7 +2,7 @@
 
 A mobile music streaming app where **all content comes from YouTube** — search anything on YouTube, play it as pure audio, build and share playlists, and let the app quietly save what you listen to for offline playback. No YouTube ads, ever: streams are extracted server-side, so pre-rolls and mid-rolls never exist in the pipeline. The app shows only its own small, dismissible corner ads.
 
-> **Legal note:** extracting streams from YouTube violates YouTube's Terms of Service. This project exists for personal and educational use. Don't ship it to an app store or monetize it against content you don't own.
+> **Legal note:** extracting streams from YouTube violates YouTube's Terms of Service. This project exists for personal and educational use. Don't ship it to an app store or monetize it against content you don't own. There is no code change that makes this ToS-compliant — the official Data API deliberately does not expose audio streams, so the only "compliant" alternative is YouTube's own embedded player (ads, no caching, no background play), which would defeat the app's purpose. Resono's stance is transparency instead: a first-run **disclosure screen** explains exactly how it works and hands the user the choice to continue, set downloads to Off, or uninstall. See `mobile/src/app/disclosure.tsx`.
 
 ## Features
 

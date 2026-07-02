@@ -137,6 +137,24 @@ export default function SettingsScreen() {
       <Hairline style={{ marginHorizontal: space.xl }} />
 
       <View style={styles.section}>
+        <Text style={type.caption}>About</Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/disclosure?mode=review')}
+          style={({ pressed }) => [styles.aboutRow, pressed && { opacity: 0.8 }]}
+        >
+          <Icon name="globe" size={20} color={palette.ember} />
+          <View style={{ flex: 1 }}>
+            <Text style={type.bodyMedium}>How Resono works</Text>
+            <Text style={type.sub}>Where the music comes from, and your choices.</Text>
+          </View>
+          <Icon name="chevronRight" size={18} color={palette.inkFaint} />
+        </Pressable>
+      </View>
+
+      <Hairline style={{ marginHorizontal: space.xl }} />
+
+      <View style={styles.section}>
         <Text style={type.caption}>Account</Text>
         <View style={{ gap: 2, marginBottom: space.md }}>
           <Text style={type.bodyMedium}>{user?.username}</Text>
@@ -169,5 +187,15 @@ const styles = StyleSheet.create({
     backgroundColor: palette.surface,
   },
   optionSelected: { borderColor: palette.ember, backgroundColor: palette.emberSoft },
+  aboutRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.lg,
+    borderRadius: radius.md,
+    backgroundColor: palette.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: palette.line,
+  },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.lg, paddingVertical: space.sm },
 });

@@ -17,6 +17,8 @@ import { queryClient } from '../lib/queryClient';
 import { initPlayerEvents } from '../player/controller';
 import { statsTracker } from '../stats/tracker';
 import { useAuthStore } from '../stores/authStore';
+import { useConsentStore } from '../stores/consentStore';
+import { initConnectivity, stopConnectivity } from '../stores/connectivityStore';
 import { palette } from '../theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -34,6 +36,9 @@ export default function RootLayout() {
   });
   const hydrated = useAuthStore((s) => s.hydrated);
   const accessToken = useAuthStore((s) => s.accessToken);
+  const consentHydrated = useConsentStore((s) => s.hydrated);
+  const acceptedVersion = useConsentStore((s) => s.acceptedVersion);
+  const consentAccepted = useConsentStore((s) => s.isAccepted());
   const segments = useSegments();
   const router = useRouter();
 
@@ -41,20 +46,35 @@ export default function RootLayout() {
     if (Platform.OS !== 'web') {
       initPlayerEvents();
       void statsTracker.init();
+      initConnectivity();
     }
+    return () => stopConnectivity();
   }, []);
 
   useEffect(() => {
-    if (fontsLoaded && hydrated) SplashScreen.hideAsync().catch(() => {});
-  }, [fontsLoaded, hydrated]);
+    if (fontsLoaded && hydrated && consentHydrated) SplashScreen.hideAsync().catch(() => {});
+  }, [fontsLoaded, hydrated, consentHydrated]);
 
-  // Session gate: unauthenticated users live in (auth); everyone else doesn't.
+  // Consent + session gate. First-run users must acknowledge how Resono sources
+  // audio (the disclosure screen) before reaching auth or the app. After that,
+  // unauthenticated users live in (auth); everyone else doesn't.
   useEffect(() => {
-    if (!hydrated || !fontsLoaded) return;
+    if (!hydrated || !consentHydrated || !fontsLoaded) return;
+    const onDisclosure = segments[0] === 'disclosure';
     const inAuth = segments[0] === '(auth)';
+
+    if (!consentAccepted) {
+      // First-run: nothing acknowledged yet → force the disclosure gate.
+      if (!onDisclosure) router.replace('/disclosure');
+      return;
+    }
+    // Accepted. The normal auth gate now applies. This also carries a just-
+    // accepted first-run user (no token, sitting on /disclosure) to login,
+    // while a review-mode viewer (opened from Settings, always signed in)
+    // keeps their screen and dismisses it themselves via Back.
     if (!accessToken && !inAuth) router.replace('/(auth)/login');
     else if (accessToken && inAuth) router.replace('/(tabs)');
-  }, [accessToken, hydrated, fontsLoaded, segments, router]);
+  }, [accessToken, hydrated, consentHydrated, consentAccepted, acceptedVersion, fontsLoaded, segments, router]);
 
   if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: palette.bg }} />;
 
@@ -70,6 +90,7 @@ export default function RootLayout() {
               animation: 'slide_from_right',
             }}
           >
+            <Stack.Screen name="disclosure" options={{ animation: 'fade', gestureEnabled: false }} />
             <Stack.Screen name="(auth)" />
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="player" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />

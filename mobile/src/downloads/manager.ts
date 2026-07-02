@@ -120,7 +120,7 @@ export async function maybeAutoDownload(
   const ctx: AutoDownloadContext = {
     trigger,
     isFavorite: favorite,
-    isWifi: useConnectivityStore.getState().isWifi, // TODO: real netinfo
+    isWifi: useConnectivityStore.getState().isWifi,
     alreadyDownloaded: useDownloadsStore.getState().isDownloaded(track.videoId),
   };
   if (shouldAutoDownload(settings, ctx)) {

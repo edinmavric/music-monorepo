@@ -75,8 +75,13 @@ eas build --profile production --platform ios        # store IPA
 - `src/downloads/` — expo-file-system download manager
   (`tracks/{videoId}.m4a`), progress/cancel/delete/clear, and the pure
   `shouldAutoDownload` policy (off | manual | auto | favorites, Wi-Fi gate).
-  Wi-Fi detection is stubbed `true` until `@react-native-community/netinfo`
-  is added (TODO in `connectivityStore`).
+  Wi-Fi vs cellular is read from `@react-native-community/netinfo` via
+  `connectivityStore` (guarded like RNTP for web/SSR), so "Wi-Fi only"
+  genuinely holds automatic downloads until a Wi-Fi/ethernet connection.
+- `src/app/disclosure.tsx` + `src/stores/consentStore.ts` — first-run
+  disclosure explaining YouTube sourcing and the download choices; gated in
+  the root layout before auth, re-openable from Settings → About. Bump
+  `CONSENT_VERSION` to re-surface it if the wording changes.
 - `src/stats/` — listening tracker: per-session ms accumulation from RNTP
   progress events, batched `POST /stats/events` every 60 s and on app
   background, AsyncStorage retry queue while offline.
