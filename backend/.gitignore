@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+
+# Logs
+logs/
+*.log
+
+# IDE / tooling
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Test results & coverage
+TestResults/
+coverage*/
+*.trx
+
+# Local secrets
+*.local.json
+.env
