@@ -53,15 +53,15 @@ dotnet test
 Defaults live in `src/Resono.Api/appsettings.json`; every key can be overridden with
 environment variables (`Section__Key` syntax):
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `MONGO__CONNECTIONSTRING` | `mongodb://localhost:27017` | MongoDB connection string |
-| `MONGO__DATABASENAME` | `resono` | Database name |
-| `JWT__SECRET` | dev-only value — **override in production** | HMAC-SHA256 signing secret (≥32 chars) |
-| `JWT__ISSUER` / `JWT__AUDIENCE` | `Resono` | Token issuer/audience |
-| `JWT__ACCESSTOKENMINUTES` | `30` | Access token TTL |
-| `JWT__REFRESHTOKENDAYS` | `30` | Refresh token TTL (single active token, rotated on refresh) |
-| `CORS__ORIGINS__0`, `__1`, … | *(empty = allow any origin)* | Explicit CORS allow-list |
+| Variable                        | Default                                     | Purpose                                                     |
+| ------------------------------- | ------------------------------------------- | ----------------------------------------------------------- |
+| `MONGO__CONNECTIONSTRING`       | `mongodb://localhost:27017`                 | MongoDB connection string                                   |
+| `MONGO__DATABASENAME`           | `resono`                                    | Database name                                               |
+| `JWT__SECRET`                   | dev-only value — **override in production** | HMAC-SHA256 signing secret (≥32 chars)                      |
+| `JWT__ISSUER` / `JWT__AUDIENCE` | `Resono`                                    | Token issuer/audience                                       |
+| `JWT__ACCESSTOKENMINUTES`       | `30`                                        | Access token TTL                                            |
+| `JWT__REFRESHTOKENDAYS`         | `30`                                        | Refresh token TTL (single active token, rotated on refresh) |
+| `CORS__ORIGINS__0`, `__1`, …    | _(empty = allow any origin)_                | Explicit CORS allow-list                                    |
 
 ## Docker
 
@@ -84,19 +84,19 @@ Errors are RFC 7807 ProblemDetails with a `code` extension
 (`VALIDATION_ERROR`, `UNAUTHORIZED`, `NOT_FOUND`, `CONFLICT`, `VIDEO_UNAVAILABLE`, `EXTRACTION_FAILED`).
 Full contract: `../docs/api-contract.md`.
 
-| Method & path | Auth | Description |
-|---|---|---|
-| `POST /auth/register` · `/auth/login` · `/auth/refresh` | public | JWT + rotating refresh token |
-| `GET /search?q=&filter=songs\|videos\|all` | yes | Music-first ranked YouTube search (`isMusic` per result) |
-| `GET /tracks/{videoId}` | yes | Metadata + up to 15 music-ranked related tracks |
-| `GET /stream/{videoId}?quality=low\|medium\|high&token=` | token/Bearer | Ranged audio proxy (200/206, `Accept-Ranges: bytes`) |
-| `GET/POST /playlists`, `GET/PUT/DELETE /playlists/{id}` | yes | Playlist CRUD (owner-only mutations) |
-| `POST /playlists/{id}/tracks` · `DELETE /playlists/{id}/tracks/{videoId}` · `POST /playlists/{id}/reorder` | yes | Track management (409 on duplicate) |
-| `GET /playlists/shared/{shareCode}` | public | Public playlists only |
-| `POST /playlists/shared/{shareCode}/import` | yes | Copy into own library (new share code, " (shared)" suffix) |
-| `GET/POST /me/favorites` · `DELETE /me/favorites/{videoId}` | yes | Favorites (POST idempotent) |
-| `GET/PUT /me/settings` | yes | Download mode / audio quality / wifi-only |
-| `POST /stats/events` | yes | Batched listening events (max 200; genre derived server-side) |
-| `GET /stats/recap?period=week\|month\|year` | yes | Minutes, top tracks/artists, genres, hourly buckets, streak |
-| `GET /ads/active` | public | Active house ads, weight-ordered |
-| `GET /health` | public | `{"status":"ok"}` (no `/api` prefix) |
+| Method & path                                                                                              | Auth         | Description                                                   |
+| ---------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------- |
+| `POST /auth/register` · `/auth/login` · `/auth/refresh`                                                    | public       | JWT + rotating refresh token                                  |
+| `GET /search?q=&filter=songs\|videos\|all`                                                                 | yes          | Music-first ranked YouTube search (`isMusic` per result)      |
+| `GET /tracks/{videoId}`                                                                                    | yes          | Metadata + up to 15 music-ranked related tracks               |
+| `GET /stream/{videoId}?quality=low\|medium\|high&token=`                                                   | token/Bearer | Ranged audio proxy (200/206, `Accept-Ranges: bytes`)          |
+| `GET/POST /playlists`, `GET/PUT/DELETE /playlists/{id}`                                                    | yes          | Playlist CRUD (owner-only mutations)                          |
+| `POST /playlists/{id}/tracks` · `DELETE /playlists/{id}/tracks/{videoId}` · `POST /playlists/{id}/reorder` | yes          | Track management (409 on duplicate)                           |
+| `GET /playlists/shared/{shareCode}`                                                                        | public       | Public playlists only                                         |
+| `POST /playlists/shared/{shareCode}/import`                                                                | yes          | Copy into own library (new share code, " (shared)" suffix)    |
+| `GET/POST /me/favorites` · `DELETE /me/favorites/{videoId}`                                                | yes          | Favorites (POST idempotent)                                   |
+| `GET/PUT /me/settings`                                                                                     | yes          | Download mode / audio quality / wifi-only                     |
+| `POST /stats/events`                                                                                       | yes          | Batched listening events (max 200; genre derived server-side) |
+| `GET /stats/recap?period=week\|month\|year`                                                                | yes          | Minutes, top tracks/artists, genres, hourly buckets, streak   |
+| `GET /ads/active`                                                                                          | public       | Active house ads, weight-ordered                              |
+| `GET /health`                                                                                              | public       | `{"status":"ok"}` (no `/api` prefix)                          |

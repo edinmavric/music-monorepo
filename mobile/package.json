@@ -49,8 +49,10 @@
   },
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "ios:device": "expo run:ios --device",
+    "android:device": "expo run:android --device",
     "web": "expo start --web",
     "lint": "expo lint",
     "test": "jest --ci"

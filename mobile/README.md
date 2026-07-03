@@ -42,12 +42,12 @@ EXPO_PUBLIC_API_URL=http://192.168.1.20:5179
 
 ## Scripts
 
-| Command | What it does |
-| --- | --- |
-| `npx expo start` | Metro dev server (use with the dev client) |
-| `npm test` | Jest (jest-expo) — pure-logic tests: queue/shuffle/repeat, download decisions, stats batching, share codes |
-| `npx tsc --noEmit` | Type check |
-| `npx expo export --platform android` | Production JS bundle check |
+| Command                              | What it does                                                                                               |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `npx expo start`                     | Metro dev server (use with the dev client)                                                                 |
+| `npm test`                           | Jest (jest-expo) — pure-logic tests: queue/shuffle/repeat, download decisions, stats batching, share codes |
+| `npx tsc --noEmit`                   | Type check                                                                                                 |
+| `npx expo export --platform android` | Production JS bundle check                                                                                 |
 
 ## EAS builds
 

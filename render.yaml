@@ -1,0 +1,30 @@
+# Render Blueprint — deploys the Resono API from this monorepo.
+# Usage: Render Dashboard → New → Blueprint → point at this repo.
+# Render reads every setting below automatically; you only paste the
+# MongoDB Atlas connection string (marked sync:false) in the dashboard.
+services:
+  - type: web
+    name: resono-api
+    runtime: docker
+    region: oregon          # pick the region closest to you / your Atlas cluster
+    branch: main
+    plan: free              # free tier spins down when idle (~30-50s cold start)
+    autoDeploy: true        # redeploy on every push to `branch`
+
+    # --- Monorepo build settings (all paths are relative to rootDir) ---
+    rootDir: backend
+    dockerfilePath: src/Resono.Api/Dockerfile
+    dockerContext: .        # = backend/ ; the Dockerfile's `COPY src/...` needs this
+
+    healthCheckPath: /health
+
+    envVars:
+      # Paste your Atlas URI in the dashboard (kept out of git):
+      #   mongodb+srv://<user>:<pass>@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority
+      - key: Mongo__ConnectionString
+        sync: false
+      - key: Mongo__DatabaseName
+        value: resono
+      # Render generates a strong signing secret once and reuses it:
+      - key: Jwt__Secret
+        generateValue: true

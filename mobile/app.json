@@ -13,7 +13,8 @@
         "UIBackgroundModes": [
           "audio"
         ]
-      }
+      },
+      "bundleIdentifier": "app.resono.mobile"
     },
     "android": {
       "adaptiveIcon": {

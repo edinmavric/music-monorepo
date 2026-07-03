@@ -78,27 +78,52 @@ Then set `Cors__Origins__0` in `docker-compose.yml` if you add web clients, and 
 
 **Note on YouTube throttling:** datacenter IPs occasionally get challenged by YouTube. The API retries and re-resolves expired URLs automatically and returns typed 502s (`VIDEO_UNAVAILABLE` / `EXTRACTION_FAILED`) so the app skips gracefully. A small VPS (Hetzner/DO) generally behaves better than large-cloud IP ranges.
 
-### Backend — Option B: Render / Fly.io + MongoDB Atlas
+### Backend — Option B: Render + MongoDB Atlas (one-click Blueprint)
 
-1. Create a free MongoDB Atlas cluster; get the `mongodb+srv://...` connection string.
-2. Create a Render **Web Service** from this repo — Docker runtime, context `backend`, Dockerfile `backend/src/Resono.Api/Dockerfile`, port 8080.
-3. Environment variables:
-   - `Mongo__ConnectionString` = your Atlas URI
-   - `Mongo__DatabaseName` = `resono`
-   - `Jwt__Secret` = long random string
-4. Health check path: `/health`. Indexes are created automatically at startup.
+This repo ships a [`render.yaml`](render.yaml) Blueprint, so the monorepo build
+settings (root dir `backend`, Docker context, Dockerfile path, health check,
+auto-generated `Jwt__Secret`) are all pre-configured.
 
-### Mobile — EAS builds
+1. **MongoDB Atlas** — create a free **M0** cluster, add a DB user, and under
+   **Network Access** allow `0.0.0.0/0` (Render's free-tier egress IPs aren't
+   static). Copy the `mongodb+srv://<user>:<pass>@cluster0.xxxxx.mongodb.net/...`
+   connection string.
+2. **Render** → **New → Blueprint** → select this repo. Render reads `render.yaml`
+   and provisions the `resono-api` web service automatically.
+3. When prompted, paste your Atlas URI into `Mongo__ConnectionString` (the only
+   value marked `sync: false`). `Mongo__DatabaseName=resono` and a strong
+   `Jwt__Secret` are set for you.
+4. Deploy, then verify: `curl https://<your-service>.onrender.com/health` → `{"status":"ok"}`.
+   Indexes are created automatically at startup; Swagger is at `/swagger`.
+
+> **Caveats:** the free instance spins down when idle (~30–50s cold start on the
+> first request), and datacenter IPs are occasionally throttled by YouTube. If
+> audio extraction is flaky, a small VPS (Option A) streams more reliably.
+
+### Mobile — install on a device
+
+Point the app at your deployed API once, via `mobile/.env` (auto-loaded by Expo):
 
 ```bash
 cd mobile
+cp .env.example .env          # then set EXPO_PUBLIC_API_URL to your Render URL
+npm install
+```
+
+**Local device build** (needs a Mac for iOS; free 7-day Apple ID signing):
+
+```bash
+npm run ios:device            # builds & installs onto a USB-connected iPhone
+npm run android:device        # or an Android device (no Mac required)
+```
+
+**EAS cloud builds** (no Mac; iOS requires a paid Apple account):
+
+```bash
 npm install -g eas-cli && eas login
 eas build:configure
-# Point the app at your deployed API:
-#   set EXPO_PUBLIC_API_URL in eas.json build profiles or app config
 eas build --profile preview --platform android     # installable APK
-eas build --profile production --platform android  # store AAB
-eas build --profile production --platform ios      # requires Apple account
+eas build --profile production --platform ios       # requires Apple account
 ```
 
 For sideloading/personal use, the `preview` APK is all you need. Full details in [`mobile/README.md`](mobile/README.md).
