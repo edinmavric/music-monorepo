@@ -17,7 +17,21 @@ import * as Q from './queue-logic';
 import { ensurePlayerSetup, getTP, getTPModule } from './track-player';
 
 let lastLoadAt = 0;
+let lastEndHandledAt = 0;
 let consecutiveErrors = 0;
+
+/**
+ * Single entry for "the current track finished". RNTP fires this via both
+ * PlaybackQueueEnded and a PlaybackState=Ended, and reliability of either varies
+ * by platform/arch — so both call here, guarded against double-firing and
+ * against a spurious end right after a load.
+ */
+function onTrackEndSignal(): void {
+  if (Date.now() - lastLoadAt < 2000) return;
+  if (Date.now() - lastEndHandledAt < 1500) return;
+  lastEndHandledAt = Date.now();
+  void handleTrackEnd();
+}
 
 /** Local file when downloaded, otherwise the authenticated stream proxy URL. */
 export function resolvePlayableUrl(track: TrackRef): string {
@@ -282,13 +296,12 @@ export function initPlayerEvents(): void {
     if (state === State.Buffering || state === State.Loading) store.setIsLoading(true);
     else store.setIsLoading(false);
     if (state !== State.Playing) statsTracker.onPlaybackInterrupted();
+    // Track finished — drives repeat / autoplay even if PlaybackQueueEnded is
+    // unreliable under the New Architecture.
+    if (state === State.Ended) onTrackEndSignal();
   });
 
-  TP.addEventListener(Event.PlaybackQueueEnded, () => {
-    // Guard against spurious queue-ended right after a load.
-    if (Date.now() - lastLoadAt < 2000) return;
-    void handleTrackEnd();
-  });
+  TP.addEventListener(Event.PlaybackQueueEnded, onTrackEndSignal);
 
   TP.addEventListener(Event.PlaybackError, () => {
     if (Date.now() - lastLoadAt < 500) return;
