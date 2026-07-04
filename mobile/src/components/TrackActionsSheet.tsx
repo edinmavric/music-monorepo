@@ -7,6 +7,7 @@ import {
 import { deleteDownload, downloadTrack } from '../downloads/manager';
 import { addToQueue, playNextInQueue } from '../player/controller';
 import { useDownloadsStore } from '../stores/downloadsStore';
+import { useHistoryStore } from '../stores/historyStore';
 import { font, palette, radius, space, type } from '../theme';
 import type { TrackRef } from '../types';
 import { Icon, IconName } from './Icon';
@@ -35,6 +36,8 @@ export function TrackActionsSheet({ track, visible, onClose }: {
   const addTrack = useAddTrackToPlaylist();
   const createPlaylist = useCreatePlaylist();
   const downloaded = useDownloadsStore((s) => (track ? track.videoId in s.index : false));
+  const inHistory = useHistoryStore((s) => (track ? s.tracks.some((t) => t.videoId === track.videoId) : false));
+  const removeFromHistory = useHistoryStore((s) => s.remove);
   const [newName, setNewName] = useState('');
   const [newPublic, setNewPublic] = useState(false);
 
@@ -74,6 +77,10 @@ export function TrackActionsSheet({ track, visible, onClose }: {
           ) : (
             <ActionRow icon="download" label="Download"
               onPress={() => { void downloadTrack(track); close(); }} />
+          )}
+          {inHistory && (
+            <ActionRow icon="close" label="Remove from recently played" tint={palette.danger}
+              onPress={() => { removeFromHistory(track.videoId); close(); }} />
           )}
         </View>
       )}
