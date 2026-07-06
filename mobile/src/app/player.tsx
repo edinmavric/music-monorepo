@@ -103,7 +103,7 @@ export default function PlayerScreen() {
           )}
         </View>
 
-        <SeekBar position={position} duration={duration || track.durationSec} onSeek={(s) => void seekTo(s)} />
+        <SeekBar position={position} duration={track.durationSec || duration} onSeek={(s) => void seekTo(s)} />
 
         {/* Transport */}
         <View style={styles.transport}>

@@ -308,7 +308,17 @@ export function initPlayerEvents(): void {
     handlePlaybackError();
   });
 
-  TP.addEventListener(Event.PlaybackProgressUpdated, () => {
+  TP.addEventListener(Event.PlaybackProgressUpdated, (e) => {
     statsTracker.onProgressTick();
+    // YouTube's fragmented-MP4 audio sometimes declares ~2x the real duration
+    // with a silent tail. When the player's duration is clearly inflated past the
+    // authoritative metadata duration, end the track at the real end instead of
+    // playing silence.
+    const st = usePlayerStore.getState();
+    const real = st.queue[st.index]?.durationSec ?? 0;
+    const playerDur = e?.duration ?? 0;
+    if (real > 0 && playerDur > real * 1.5 && (e?.position ?? 0) >= real - 0.75) {
+      onTrackEndSignal();
+    }
   });
 }

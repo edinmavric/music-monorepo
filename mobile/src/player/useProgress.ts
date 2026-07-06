@@ -21,7 +21,9 @@ export function usePlaybackProgress(): { position: number; duration: number } {
       try {
         const { position, duration } = await TP.getProgress();
         if (mounted) {
-          setProgress({ position, duration: duration || (track?.durationSec ?? 0) });
+          // Prefer YouTube's metadata duration: fragmented-MP4 audio can report a
+          // ~2x container duration with a silent tail (see controller early-end).
+          setProgress({ position, duration: (track?.durationSec ?? 0) || duration });
         }
       } catch {
         // player not ready yet
