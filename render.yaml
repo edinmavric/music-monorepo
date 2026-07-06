@@ -28,3 +28,8 @@ services:
       # Render generates a strong signing secret once and reuses it:
       - key: Jwt__Secret
         generateValue: true
+      # REQUIRED for playback from Render: YouTube blocks datacenter IPs, so route
+      # YouTube traffic through a RESIDENTIAL proxy. Paste it in the dashboard as:
+      #   http://user:pass@host:port   (leave unset to go direct — will 502 on Render)
+      - key: Youtube__Proxy
+        sync: false
